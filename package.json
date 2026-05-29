@@ -1,0 +1,24 @@
+{
+  "name": "linhkienchatluong-test",
+  "version": "1.0.0",
+  "description": "Playwright E2E tests for linhkienchatluong.vn",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:auth": "playwright test tests/auth.spec.ts",
+    "test:search": "playwright test tests/search.spec.ts",
+    "test:cart": "playwright test tests/cart.spec.ts",
+    "test:account": "playwright test tests/account.spec.ts",
+    "report": "playwright show-report"
+  },
+  "keywords": ["playwright", "e2e", "testing"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@types/node": "^22.0.0"
+  }
+}

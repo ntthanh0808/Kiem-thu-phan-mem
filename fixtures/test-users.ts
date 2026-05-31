@@ -19,6 +19,11 @@ export const testUsers = {
   // Utility functions
   getAll: () => userGenerator.getAllUsers(),
   getLatest: () => userGenerator.getLatestUser(),
+  getFirst: () => {
+    const users = userGenerator.getAllUsers();
+    if (users.length === 0) return null;
+    return users[0];
+  },
   getRandom: () => {
     const users = userGenerator.getAllUsers();
     if (users.length === 0) return null;

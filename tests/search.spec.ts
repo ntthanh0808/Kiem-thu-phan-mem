@@ -16,6 +16,9 @@ test.describe('Tìm kiếm sản phẩm', () => {
     
     const productCount = await searchPage.getProductCount();
     expect(productCount).toBeGreaterThan(0);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('SEARCH-002: Tìm kiếm sản phẩm không tồn tại', async ({ page }) => {
@@ -29,6 +32,9 @@ test.describe('Tìm kiếm sản phẩm', () => {
     await page.waitForLoadState('domcontentloaded');
     
     await expect(searchPage.noResultsMessage).toBeVisible({ timeout: 10000 });
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('SEARCH-003: Tìm kiếm với chuỗi rỗng', async ({ page }) => {
@@ -39,6 +45,9 @@ test.describe('Tìm kiếm sản phẩm', () => {
     
     // Verify không bị lỗi server
     await expect(page).not.toHaveURL(/error|500/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('SEARCH-004: Tìm kiếm với ký tự đặc biệt', async ({ page }) => {
@@ -49,6 +58,9 @@ test.describe('Tìm kiếm sản phẩm', () => {
     
     // Verify không bị lỗi server
     await expect(page).not.toHaveURL(/error|500/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('SEARCH-005: Mở chi tiết sản phẩm từ kết quả tìm kiếm', async ({ page }) => {
@@ -66,6 +78,9 @@ test.describe('Tìm kiếm sản phẩm', () => {
     
     // Verify đã vào trang chi tiết sản phẩm
     await expect(page).toHaveURL(/_sp\d+_ct\d+\.aspx/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('SEARCH-006: Từ khóa vẫn được giữ sau khi tìm kiếm', async ({ page }) => {
@@ -88,5 +103,8 @@ test.describe('Tìm kiếm sản phẩm', () => {
     
     // Verify ít nhất một trong hai nơi có từ khóa
     expect(hasKeywordInInput || hasKeywordInTitle).toBeTruthy();
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 });

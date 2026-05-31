@@ -31,6 +31,9 @@ test.describe('Đăng ký', () => {
     
     await expect(successMessage1).toBeVisible({ timeout: 10000 });
     await expect(successMessage2).toBeVisible({ timeout: 10000 });
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-002: Đăng ký với số điện thoại đã tồn tại', async ({ page }) => {
@@ -65,6 +68,9 @@ test.describe('Đăng ký', () => {
     // Verify đăng ký thất bại
     const hasPhoneError = await phoneErrorMessage.isVisible().catch(() => false);
     expect(hasPhoneError || isStillOnRegisterPage).toBeTruthy();
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-003: Đăng ký với email đã tồn tại', async ({ page }) => {
@@ -99,6 +105,9 @@ test.describe('Đăng ký', () => {
     // Verify đăng ký thất bại
     const hasEmailError = await emailErrorMessage.isVisible().catch(() => false);
     expect(hasEmailError || isStillOnRegisterPage).toBeTruthy();
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-004: Đăng ký thiếu số điện thoại', async ({ page }) => {
@@ -123,6 +132,9 @@ test.describe('Đăng ký', () => {
     
     // Kiểm tra vẫn ở trang đăng ký (validation fail)
     await expect(page).toHaveURL(/Dang-ky/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-005: Đăng ký thiếu mật khẩu', async ({ page }) => {
@@ -147,6 +159,9 @@ test.describe('Đăng ký', () => {
     
     // Kiểm tra vẫn ở trang đăng ký (validation fail)
     await expect(page).toHaveURL(/Dang-ky/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-006: Đăng ký thiếu họ tên', async ({ page }) => {
@@ -171,6 +186,9 @@ test.describe('Đăng ký', () => {
     
     // Kiểm tra vẫn ở trang đăng ký (validation fail)
     await expect(page).toHaveURL(/Dang-ky/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-007: Đăng ký thiếu email', async ({ page }) => {
@@ -195,6 +213,9 @@ test.describe('Đăng ký', () => {
     
     // Kiểm tra vẫn ở trang đăng ký (validation fail)
     await expect(page).toHaveURL(/Dang-ky/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-008: Đăng ký thiếu địa chỉ', async ({ page }) => {
@@ -219,6 +240,9 @@ test.describe('Đăng ký', () => {
     
     // Kiểm tra vẫn ở trang đăng ký (validation fail)
     await expect(page).toHaveURL(/Dang-ky/);
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 
   test('REGISTER-009: Đăng ký với email sai định dạng', async ({ page }) => {
@@ -250,16 +274,84 @@ test.describe('Đăng ký', () => {
     const successMessage1 = page.getByText('Đăng ký thành công.');
     const successMessage2 = page.getByText('Bạn có thể sử dụng thông tin');
     
-    const isSuccess = await successMessage1.isVisible().catch(() => false);
-    
+    const isSuccess = await successMessage1.isVisible().catch(() => false)
+
+    // if (isSuccess) {
+    //   // BUG: Email sai định dạng vẫn đăng ký thành công
+    //   console.warn(`❌  [REGISTER-009] BUG: Email sai định dạng "${invalidEmail}" vẫn đăng ký thành công!`);
+    //   await expect(successMessage1).toBeVisible({ timeout: 10000 });
+    //   await expect(successMessage2).toBeVisible({ timeout: 10000 });
+
     if (isSuccess) {
       // BUG: Email sai định dạng vẫn đăng ký thành công
-      console.warn(`⚠️  [REGISTER-009] BUG: Email sai định dạng "${invalidEmail}" vẫn đăng ký thành công!`);
-      await expect(successMessage1).toBeVisible({ timeout: 10000 });
-      await expect(successMessage2).toBeVisible({ timeout: 10000 });
-    } else {
+      // Vẫn cập nhật DB để các test sau không bị broken khi login
+      console.warn(`⚠️  [REGISTER-009] Lỗi hệ thống: Email sai định dạng "${invalidEmail}" vẫn được chấp nhận`);
+      // Sau đó fail test
+      expect(false, `❌ [REGISTER-009] Lỗi: Trang đã Đăng ký thành công tài khoản"`).toBe(true);
+    } 
+
+    else {
       // Hành vi đúng: Từ chối email sai định dạng
       await expect(page).toHaveURL(/Dang-ky/);
     }
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
+  });
+
+  test('REGISTER-010: Đăng ký với số điện thoại sai định dạng', async ({ page }) => {
+    const homePage = new HomePage(page);
+    const registerPage = new RegisterPage(page);
+    const tempUser = testUsers.newWithoutSaving();
+    
+    // Tạo các số điện thoại sai định dạng
+    const invalidPhones = [
+      '08092014',         // Dưới 10 chữ số (8 chữ số)
+      '01234569512',      // Trên 10 chữ số (11 chữ số)
+      'abcdefghij',       // Chữ cái
+      '086-971-4859',     // Có ký tự đặc biệt
+    ];
+    
+    // Chọn random 1 số điện thoại sai
+    const invalidPhone = invalidPhones[Math.floor(Math.random() * invalidPhones.length)];
+    
+    await homePage.goto('/');
+    await page.getByRole('link', { name: ' Đăng ký' }).click();
+    
+    // Lưu URL trước khi submit
+    const urlBefore = page.url();
+    
+    // Sử dụng số điện thoại sai định dạng
+    await registerPage.register(
+      invalidPhone,       // SĐT sai định dạng
+      tempUser.password, 
+      tempUser.name, 
+      tempUser.email,
+      tempUser.address,
+      tempUser.country,
+      tempUser.state,
+      tempUser.city
+    );
+    
+    // Đợi trang xử lý
+    await page.waitForLoadState('domcontentloaded');
+    
+    // Kiểm tra thông báo thành công
+    const successMessage1 = page.getByText('Đăng ký thành công.');
+    const successMessage2 = page.getByText('Bạn có thể sử dụng thông tin');
+    const isSuccess = await successMessage1.isVisible().catch(() => false);
+    
+    if (isSuccess) {
+      // BUG: SĐT sai định dạng vẫn đăng ký thành công
+      console.warn(`⚠️  [REGISTER-010] Lỗi hệ thống: SĐT sai định dạng "${invalidPhone}" (${invalidPhone.length} ký tự) vẫn đăng ký thành công!`);
+      expect(false, `❌ [REGISTER-010] Lỗi: Trang đã Đăng ký thành công tài khoản"`).toBe(true);
+    } else {
+      // Hành vi đúng: Trang KHÔNG reload (validation fail ở client hoặc server trả về lỗi)
+      console.log(`✅ [REGISTER-010] SĐT sai định dạng "${invalidPhone}" (${invalidPhone.length} ký tự) bị từ chối`);
+      await expect(page).toHaveURL(/Dang-ky/);
+    } 
+    
+    // Chờ 3s để xem kết quả
+    await page.waitForTimeout(3000);
   });
 });

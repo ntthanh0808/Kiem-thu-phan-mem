@@ -1,4 +1,16 @@
 {
   "users": [
+    {
+      "phone": "0398493148",
+      "password": "A@zrdywn",
+      "name": "Nguyễn Văn A",
+      "email": "",
+      "address": "số 1 Hùng Vương, Điện Biên, Ba Đình, Hà Nội",
+      "country": "277",
+      "state": "286",
+      "city": "1777",
+      "createdAt": "2026-05-31T11:10:34.718Z"
+    }
+    
   ]
 }

@@ -29,7 +29,7 @@ export class RegisterPage extends BasePage {
     this.successMessage = page.locator('.success, .alert-success, [class*="success"]');
   }
 
-  async register(phone: string, password: string, name: string, email: string, address: string = 'Địa chỉ test', country: string = '277', state: string = '286', city: string = '1776') {
+  async register(phone: string, password: string, name: string, email: string, address: string = 'Địa chỉ test', country: string = '277', state: string = '286', city: string = '100') {
     await this.phoneInput.fill(phone);
     await this.passwordInput.fill(password);
     await this.nameInput.fill(name);

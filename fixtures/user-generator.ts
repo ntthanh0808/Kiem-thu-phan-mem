@@ -191,7 +191,6 @@ export class UserGenerator {
     }
     db.users[index] = { ...db.users[index], ...updates };
     this.writeDatabase(db);
-    console.log(`✏️  Đã cập nhật user ${phone}:`, updates);
     return db.users[index];
   }
 

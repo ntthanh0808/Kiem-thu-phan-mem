@@ -5,3 +5,9 @@ playwright/.cache/
 .env
 .env.local
 .env.example
+
+# Authentication state
+.auth/
+
+# Test data
+fixtures/users-db.json

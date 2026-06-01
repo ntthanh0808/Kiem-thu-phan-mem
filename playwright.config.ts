@@ -1,4 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import * as fs from 'fs';
+
+// Kiểm tra xem file auth có tồn tại không
+const authFile = '.auth/user.json';
+const hasAuthFile = fs.existsSync(authFile);
 
 export default defineConfig({
   testDir: './tests',
@@ -16,20 +21,35 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',
-    // Delay 1 giây giữa các actions
     actionTimeout: 0,
   },
-  // Delay 1 giây giữa các test
   globalTimeout: 0,
   timeout: 30000,
   projects: [
+    // Setup project - chạy trước để đăng nhập
+    {
+      name: 'setup',
+      testMatch: '**/auth.setup.ts',  // Match ở root hoặc bất kỳ đâu
+    },
+    // Chromium - chỉ dùng authenticated state nếu file tồn tại
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { 
+        ...devices['Desktop Chrome'],
+        // Chỉ sử dụng storage state nếu file đã tồn tại
+        ...(hasAuthFile ? { storageState: authFile } : {}),
+      },
+      dependencies: ['setup'],
     },
+    // Firefox - chỉ dùng authenticated state nếu file tồn tại
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: { 
+        ...devices['Desktop Firefox'],
+        // Chỉ sử dụng storage state nếu file đã tồn tại
+        ...(hasAuthFile ? { storageState: authFile } : {}),
+      },
+      dependencies: ['setup'],
     },
   ],
 });

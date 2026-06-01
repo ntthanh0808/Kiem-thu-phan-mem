@@ -1,147 +1,89 @@
 import { test, expect } from '@playwright/test';
 import { HomePage } from '../pages/home.page';
 
+// Helper function: Tìm kiếm và thêm sản phẩm vào giỏ hàng
+async function searchAndAddProduct(page: any, keyword: string, productName: string) {
+  await page.locator('#Header1_txtkeyword').click();
+  await page.locator('#Header1_txtkeyword').fill(keyword);
+  await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
+  await page.getByRole('link', { name: productName }).first().click();
+  await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
+}
+
+// Helper function: Mở giỏ hàng
+async function openCart(page: any) {
+  await page.getByRole('link', { name: ' Giỏ hàng' }).locator('i').click();
+  await expect(page).toHaveURL(/cart|gio-hang/);
+}
+
 test.describe('Giỏ hàng', () => {
-  test('CART-001: Thêm sản phẩm vào giỏ hàng từ trang chi tiết', async ({ page }) => {
-    const homePage = new HomePage(page);
-    
+  let homePage: HomePage;
+
+  test.beforeEach(async ({ page }) => {
+    homePage = new HomePage(page);
     await homePage.goto('/');
-    
-    // Tìm và thêm sản phẩm Arduino
-    await page.locator('#Header1_txtkeyword').click();
-    await page.locator('#Header1_txtkeyword').fill('arduino');
-    await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
-    await page.getByRole('link', { name: 'Arduino Ethernet W5100' }).first().click();
-    await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
-    
-    // Tìm và thêm sản phẩm ESP32
-    await page.locator('#Header1_txtkeyword').click();
-    await page.locator('#Header1_txtkeyword').fill('esp32');
-    await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
-    await page.getByRole('link', { name: 'Module ESP32-WROOM-32 NodeMCU' }).first().click();
-    await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
-    
-    // Mở giỏ hàng và verify đã vào trang giỏ hàng
-    await page.getByRole('link', { name: ' Giỏ hàng' }).locator('i').click();
-    await expect(page).toHaveURL(/cart|gio-hang/);
-    
-    // Chờ 3s để xem kết quả
-    await page.waitForTimeout(3000);
+  });
+
+  test('CART-001: Thêm sản phẩm vào giỏ hàng từ trang chi tiết', async ({ page }) => {
+    await searchAndAddProduct(page, 'arduino', 'Arduino Ethernet W5100');
+    await searchAndAddProduct(page, 'esp32', 'Module ESP32-WROOM-32 NodeMCU');
+    await openCart(page);
   });
 
   test('CART-002: Xem giỏ hàng sau khi thêm sản phẩm', async ({ page }) => {
-    const homePage = new HomePage(page);
-    
-    await homePage.goto('/');
-    
-    // Tìm và thêm sản phẩm Arduino
-    await page.locator('#Header1_txtkeyword').click();
-    await page.locator('#Header1_txtkeyword').fill('arduino');
-    await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
-    await page.getByRole('link', { name: 'Arduino Ethernet W5100' }).first().click();
-    await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
-    
-    // Mở giỏ hàng
-    await page.getByRole('link', { name: ' Giỏ hàng' }).locator('i').click();
-    
-    // Verify trang giỏ hàng hiển thị
-    await expect(page).toHaveURL(/cart|gio-hang/);
-    
-    // Verify có sản phẩm trong giỏ (kiểm tra bảng giỏ hàng hiển thị)
+    await searchAndAddProduct(page, 'arduino', 'Arduino Ethernet W5100');
+    await openCart(page);
     await expect(page.locator('table, .cart-table, [class*="cart"]').first()).toBeVisible();
-    
-    // Chờ 3s để xem kết quả
-    await page.waitForTimeout(3000);
   });
 
   test('CART-003: Tùy chỉnh số lượng sản phẩm trong giỏ hàng', async ({ page }) => {
-    const homePage = new HomePage(page);
-    
-    await homePage.goto('/');
-    
-    // Tìm và thêm sản phẩm Arduino
-    await page.locator('#Header1_txtkeyword').click();
-    await page.locator('#Header1_txtkeyword').fill('arduino');
-    await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
-    await page.getByRole('link', { name: 'Arduino Ethernet W5100' }).first().click();
-    await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
-    
-    // Mở giỏ hàng
-    await page.getByRole('link', { name: ' Giỏ hàng' }).locator('i').click();
-    
-    // Tùy chỉnh số lượng
+    await searchAndAddProduct(page, 'arduino', 'Arduino Ethernet W5100');
+    await openCart(page);
+
     await page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity').click();
     await page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity').fill('5');
-    
-    // Verify số lượng đã được cập nhật
     await page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity').press('Enter');
     await page.reload();
-    
-    // Chờ 3s để xem kết quả
-    await page.waitForTimeout(3000);
   });
 
   test('CART-004: Xóa sản phẩm khỏi giỏ hàng', async ({ page }) => {
-    const homePage = new HomePage(page);
-    
-    await homePage.goto('/');
-    
-    // Tìm và thêm sản phẩm Arduino
-    await page.locator('#Header1_txtkeyword').click();
-    await page.locator('#Header1_txtkeyword').fill('arduino');
-    await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
-    await page.getByRole('link', { name: 'Arduino Ethernet W5100' }).first().click();
-    await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
-    
-    // Mở giỏ hàng
-    await page.getByRole('link', { name: ' Giỏ hàng' }).locator('i').click();
-    
-    // Xử lý dialog confirm khi xóa (ACCEPT để xóa)
+    await searchAndAddProduct(page, 'arduino', 'Arduino Ethernet W5100');
+    await openCart(page);
+
+    // Chờ giỏ hàng load và có nút xóa xuất hiện
+    await page.locator('.cmdxoa').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // Đếm số sản phẩm TRƯỚC khi xóa
+    const beforeCount = await page.locator('.cmdxoa').count();
+    console.log(`Số sản phẩm trước khi xóa: ${beforeCount}`);
+
+    // Đảm bảo có ít nhất 1 sản phẩm trong giỏ
+    if (beforeCount === 0) {
+      throw new Error('Giỏ hàng trống, không thể test xóa sản phẩm');
+    }
+
     page.once('dialog', dialog => {
       console.log(`Dialog message: ${dialog.message()}`);
-      dialog.accept().catch(() => {});
+      dialog.accept().catch(() => { });
     });
-    
-    // Click nút xóa sản phẩm đầu tiên
+
     await page.locator('.cmdxoa').first().click();
-    
-    // Chờ một chút để xóa hoàn tất
     await page.waitForTimeout(1000);
     
-    // Verify sản phẩm đã bị xóa (kiểm tra giỏ hàng trống hoặc có ít sản phẩm hơn)
-    const deleteButtons = await page.locator('.cmdxoa').count();
-    console.log(`Số sản phẩm còn lại trong giỏ: ${deleteButtons}`);
+    // Đếm số sản phẩm SAU khi xóa
+    const afterCount = await page.locator('.cmdxoa').count();
+    console.log(`Số sản phẩm sau khi xóa: ${afterCount}`);
     
-    // Nếu chỉ có 1 sản phẩm ban đầu, giỏ hàng phải trống (0 nút xóa)
-    expect(deleteButtons).toBe(0);
-    
-    // Chờ 3s để xem kết quả
-    await page.waitForTimeout(3000);
+    // Verify: Số sản phẩm sau = Số sản phẩm trước - 1
+    expect(afterCount).toBe(beforeCount - 1);
   });
 
   test('CART-005: Giỏ hàng được lưu sau khi tải lại trang', async ({ page }) => {
-    const homePage = new HomePage(page);
-    
-    await homePage.goto('/');
-    
-    // Tìm và thêm sản phẩm Arduino
-    await page.locator('#Header1_txtkeyword').click();
-    await page.locator('#Header1_txtkeyword').fill('arduino');
-    await page.getByRole('link', { name: 'Tìm kiếm Tìm kiếm' }).click();
-    await page.getByRole('link', { name: 'Arduino Ethernet W5100' }).first().click();
-    await page.getByRole('link', { name: 'Thêm vào giỏ hàng' }).click();
-    
-    // Reload trang
+    await searchAndAddProduct(page, 'arduino', 'Arduino Ethernet W5100');
     await page.reload();
-    
-    // Mở giỏ hàng
-    await page.getByRole('link', { name: ' Giỏ hàng' }).locator('i').click();
-    
-    // Verify vẫn có sản phẩm trong giỏ (kiểm tra input số lượng tồn tại)
+    await openCart(page);
+
     await expect(page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity')).toBeVisible();
     await expect(page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity')).toHaveValue('1');
-    
-    // Chờ 3s để xem kết quả
-    await page.waitForTimeout(3000);
   });
 });

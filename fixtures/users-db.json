@@ -1,16 +1,48 @@
 {
   "users": [
     {
-      "phone": "0398493148",
-      "password": "A@zrdywn",
+      "phone": "0123654124",
+      "password": "T%yk1yap",
       "name": "Nguyễn Văn A",
       "email": "",
       "address": "số 1 Hùng Vương, Điện Biên, Ba Đình, Hà Nội",
       "country": "277",
       "state": "286",
-      "city": "1777",
-      "createdAt": "2026-05-31T11:10:34.718Z"
+      "city": "1784",
+      "createdAt": "2026-06-01T01:01:29.989Z"
+    },
+    {
+      "phone": "0366724048",
+      "password": "X#0e4kjo",
+      "name": "Nguyễn Thanh Thảo",
+      "email": "testuser1780285332695464@yahoo.com",
+      "address": "Số 181, ngõ 18, Lê Duẩn",
+      "country": "277",
+      "state": "286",
+      "city": "1784",
+      "createdAt": "2026-06-01T03:42:12.695Z"
+    },
+    {
+      "phone": "0336254415",
+      "password": "K@i2l1rp",
+      "name": "Hoàng Thanh Thảo",
+      "email": "testuser1780285723332741@hotmail.com",
+      "address": "Số 323, ngõ 14, Trần Hưng Đạo",
+      "country": "277",
+      "state": "286",
+      "city": "1780",
+      "createdAt": "2026-06-01T03:48:43.332Z"
+    },
+    {
+      "phone": "0361930795",
+      "password": "Y%2ycm3w",
+      "name": "Đặng Hữu Bình",
+      "email": "testuser178028576483359@gmail.com",
+      "address": "Số 490, ngõ 17, Trần Hưng Đạo",
+      "country": "1",
+      "state": "22",
+      "city": "888",
+      "createdAt": "2026-06-01T03:49:24.833Z"
     }
-    
   ]
 }

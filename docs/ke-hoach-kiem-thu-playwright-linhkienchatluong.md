@@ -4,70 +4,162 @@
 
 Xác minh các luồng người dùng quan trọng hoạt động đúng trên website `https://linhkienchatluong.vn/`:
 
-1. Đăng ký / Đăng nhập
-2. Tìm kiếm sản phẩm
-3. Giỏ hàng
-4. Thay đổi thông tin tài khoản
+1. **Đăng nhập / Đăng xuất** - 7 test cases
+2. **Đăng ký tài khoản** - 10 test cases
+3. **Tìm kiếm sản phẩm** - 6 test cases
+4. **Giỏ hàng** - 5 test cases
+5. **Quản lý tài khoản** - 12 test cases
 
-Phạm vi ưu tiên là kiểm thử end-to-end trên trình duyệt thật bằng Playwright, mô phỏng hành vi người dùng.
+**Tổng cộng: 40 test cases** được kiểm thử end-to-end trên trình duyệt thật bằng Playwright.
 
 ## 2. Chiến lược kiểm thử
 
 ### Loại kiểm thử
 
-| Loại kiểm thử       | Mục đích                                                         |
-| ------------------- | ---------------------------------------------------------------- |
-| Smoke test          | Kiểm tra nhanh website có hoạt động cơ bản không                 |
-| Functional E2E test | Kiểm tra từng chức năng chính                                    |
-| Negative test       | Kiểm tra lỗi nhập liệu, đăng nhập sai, tìm kiếm không có kết quả |
-| Regression test     | Đảm bảo các chức năng cũ không bị lỗi sau thay đổi               |
+| Loại kiểm thử       | Mục đích                                                         | Số lượng |
+| ------------------- | ---------------------------------------------------------------- | -------- |
+| Smoke test          | Kiểm tra nhanh website có hoạt động cơ bản không                 | 5 TCs    |
+| Functional E2E test | Kiểm tra từng chức năng chính                                    | 25 TCs   |
+| Negative test       | Kiểm tra lỗi nhập liệu, đăng nhập sai, tìm kiếm không có kết quả | 8 TCs    |
+| Security test       | Kiểm tra bảo mật (truy cập trang tài khoản khi chưa đăng nhập)   | 2 TCs    |
 
-### Trình duyệt nên chạy
+### Trình duyệt
 
-- Chromium: bắt buộc
-- Firefox: nên có
-- WebKit: nên có nếu cần kiểm tra Safari/iOS
+- ✅ **Chromium** (Chrome/Edge) - Bắt buộc
+- ✅ **Firefox** - Bắt buộc
+- ❌ **WebKit** (Safari) - Không test
+
+### Chế độ chạy
+
+- **Workers:** 1 (chạy tuần tự để tránh conflict)
+- **Retry:** 0 lần (không retry để phát hiện lỗi thật)
+- **Timeout:** 30 giây/test
+- **Screenshot:** Chỉ khi fail
+- **Video:** Tắt (để tăng tốc độ)
 
 ## 3. Chuẩn bị dữ liệu kiểm thử
 
 ### Tài khoản test
 
-Cần chuẩn bị ít nhất:
+Dự án sử dụng **User Management System** tự động:
 
-| Loại tài khoản                 | Mục đích                    |
-| ------------------------------ | --------------------------- |
-| Tài khoản mới                  | Kiểm thử đăng ký            |
-| Tài khoản đã tồn tại           | Kiểm thử đăng nhập          |
-| Tài khoản có thông tin cá nhân | Kiểm thử cập nhật thông tin |
-| Tài khoản sai mật khẩu         | Kiểm thử đăng nhập thất bại |
+| Loại tài khoản                 | Cách tạo                                | File lưu trữ           |
+| ------------------------------ | --------------------------------------- | ---------------------- |
+| Tài khoản mới (random)         | `testUsers.new()`                       | `fixtures/users-db.json` |
+| Tài khoản đã tồn tại           | `testUsers.existing` (từ `.env`)        | -                      |
+| Tài khoản đầu tiên trong DB    | `testUsers.getFirst()`                  | `fixtures/users-db.json` |
+| Tài khoản random từ DB         | `testUsers.getRandom()`                 | `fixtures/users-db.json` |
 
-Ví dụ dữ liệu:
+**Tính năng đặc biệt:**
+- ✅ Tự động tạo user với thông tin tiếng Việt (tên, địa chỉ)
+- ✅ Tự động lưu vào `users-db.json`
+- ✅ Tự động cập nhật DB khi thông tin thay đổi
+- ✅ Generate email, SĐT, mật khẩu random
 
-```ts
-const testUser = {
-  name: "Nguyen Van Test",
-  email: `test_${Date.now()}@example.com`,
-  phone: "0912345678",
-  password: "Test@123456",
-};
-```
+### Authentication State
+
+Dự án sử dụng **auth.setup.ts** để:
+- Đăng nhập 1 lần trước khi chạy test suite
+- Lưu session vào `.auth/user.json`
+- Tái sử dụng session cho các test cần đăng nhập (account, cart, search)
+- **Login tests KHÔNG dùng auth state** (test đăng nhập thật)
+- **Register tests KHÔNG dùng auth state** (test đăng ký khi chưa đăng nhập)
 
 ### Dữ liệu sản phẩm
 
-Cần xác định trước một số từ khóa tìm kiếm:
+File `fixtures/products.ts` chứa từ khóa tìm kiếm:
 
-| Từ khóa             | Kỳ vọng                               |
-| ------------------- | ------------------------------------- |
-| `arduino`           | Có kết quả                            |
-| `raspberry`         | Có kết quả nếu website có bán         |
-| `xyzkhongtontai123` | Không có kết quả                      |
-| Chuỗi rỗng          | Không tìm kiếm hoặc hiển thị cảnh báo |
+| Từ khóa             | Kỳ vọng                               | Test case |
+| ------------------- | ------------------------------------- | --------- |
+| `arduino`           | Có kết quả                            | SEARCH-001, CART-001-005 |
+| `esp32`             | Có kết quả                            | CART-001 |
+| `xyzkhongtontai123` | Không có kết quả                      | SEARCH-002 |
+| Chuỗi rỗng          | Không lỗi server                      | SEARCH-003 |
+| `@#$%^&*`           | Không lỗi server                      | SEARCH-004 |
 
 ## 4. Kế hoạch test case chi tiết
 
-## A. Đăng ký / Đăng nhập
+## A. Đăng nhập / Đăng xuất (7 TCs)
 
-### A1. Đăng ký tài khoản thành công
+### LOGIN-001: Đăng nhập thành công ✅
+
+**Mục tiêu:** Người dùng có tài khoản có thể đăng nhập.
+
+**Bước kiểm thử:**
+1. Mở trang chủ
+2. Click "Đăng nhập"
+3. Nhập số điện thoại/email hợp lệ
+4. Nhập mật khẩu đúng
+5. Click "Đăng nhập"
+
+**Kết quả mong đợi:**
+- Đăng nhập thành công
+- Không còn ở trang đăng nhập
+- Tên người dùng hiển thị trên header
+
+---
+
+### LOGIN-002: Đăng nhập với mật khẩu sai ✅
+
+**Bước kiểm thử:**
+1. Nhập tài khoản hợp lệ
+2. Nhập mật khẩu sai
+3. Click "Đăng nhập"
+
+**Kết quả mong đợi:**
+- Không đăng nhập được
+- Vẫn ở trang đăng nhập
+
+---
+
+### LOGIN-003: Đăng nhập với tài khoản không tồn tại ✅
+
+**Kết quả mong đợi:**
+- Không đăng nhập được
+- Vẫn ở trang đăng nhập
+
+---
+
+### LOGIN-004: Đăng nhập với email trống ✅
+
+**Kết quả mong đợi:**
+- Validation fail
+- Vẫn ở trang đăng nhập
+
+---
+
+### LOGIN-005: Đăng nhập với mật khẩu trống ✅
+
+**Kết quả mong đợi:**
+- Validation fail
+- Vẫn ở trang đăng nhập
+
+---
+
+### LOGIN-006: Đăng nhập với cả email và mật khẩu trống ✅
+
+**Kết quả mong đợi:**
+- Validation fail
+- Vẫn ở trang đăng nhập
+
+---
+
+### LOGIN-007: Đăng xuất thành công ✅
+
+**Bước kiểm thử:**
+1. Đăng nhập thành công
+2. Click vào tên người dùng
+3. Click "Thoát khỏi tài khoản"
+
+**Kết quả mong đợi:**
+- Đăng xuất thành công
+- Nút "Đăng nhập" xuất hiện lại
+
+---
+
+## B. Đăng ký tài khoản (10 TCs)
+
+### REGISTER-001: Đăng ký tài khoản mới thành công ✅
 
 **Mục tiêu:** Người dùng mới có thể tạo tài khoản.
 

@@ -43,6 +43,17 @@
       "state": "22",
       "city": "888",
       "createdAt": "2026-06-01T03:49:24.833Z"
+    },
+    {
+      "phone": "0382869994",
+      "password": "L%84hiaf",
+      "name": "Phạm Hồng Oanh",
+      "email": "testuser1780303578904154@gmail.com",
+      "address": "Số 94, ngõ 32, Lê Lợi",
+      "country": "1",
+      "state": "24",
+      "city": "920",
+      "createdAt": "2026-06-01T08:46:18.905Z"
     }
   ]
 }

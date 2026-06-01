@@ -80,10 +80,24 @@ test.describe('Giỏ hàng', () => {
 
   test('CART-005: Giỏ hàng được lưu sau khi tải lại trang', async ({ page }) => {
     await searchAndAddProduct(page, 'arduino', 'Arduino Ethernet W5100');
+    await openCart(page);
+
+    // Lấy số lượng sản phẩm TRƯỚC khi reload
+    const quantityBefore = await page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity').inputValue();
+    console.log(`Số lượng trước khi reload: ${quantityBefore}`);
+
+    // Reload trang
     await page.reload();
     await openCart(page);
 
+    // Verify sản phẩm vẫn còn trong giỏ
     await expect(page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity')).toBeVisible();
-    await expect(page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity')).toHaveValue('1');
+    
+    // Lấy số lượng sản phẩm SAU khi reload
+    const quantityAfter = await page.locator('#Control1_ctl00_ctl00_Repeater2_ctl01_txtxQuantity').inputValue();
+    console.log(`Số lượng sau khi reload: ${quantityAfter}`);
+
+    // Verify số lượng không thay đổi sau khi reload
+    expect(quantityAfter).toBe(quantityBefore);
   });
 });
